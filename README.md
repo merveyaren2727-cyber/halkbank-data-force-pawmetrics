@@ -1,8 +1,6 @@
-# halkbank-data-force-pawmetrics
-Halkbank Data Force 8 haftalık eğitim programı süresince geliştirilen akıllı stok ve bütçe karar destek projesi.
 # 🐾 PawMetrics — Akıllı Stok Tahmini ve Bütçe Sapma Karar Destek Sistemi
 
-**Halkbank Data Force** 8 haftalık eğitim programı süresince öğrendiğim algoritmik düşünme, Python, Yapay Zeka (GenAI), Veri Okuryazarlığı, SQL ve Veri Görselleştirme yetkinliklerini gerçek hayat problemine uyarlayarak hafta hafta geliştirdiğim uçtan uca veri projesi.
+Halkbank Data Force 8 haftalık eğitim programı süresince öğrendiğim algoritmik düşünme, Python, Yapay Zeka (GenAI), Veri Okuryazarlığı, SQL ve Veri Görselleştirme yetkinliklerini gerçek hayat problemine uyarlayarak hafta hafta geliştirdiğim uçtan uca veri projesi.
 
 ## 🎯 Projenin Amacı
 Evcil hayvan bakım giderlerini, mama/kum tüketim hızını ve aylık bütçe sapmalarını analiz ederek kritik stok seviyeleri için erken uyarı üreten ve bütçe optimizasyonu sağlayan bir karar destek mekanizması kurgulamak.
@@ -13,7 +11,9 @@ Evcil hayvan bakım giderlerini, mama/kum tüketim hızını ve aylık bütçe s
 
 | Hafta & Tarih | Modül & Eğitmen | Müfredat Odağı | Projeye Eklenen Katman |
 | :--- | :--- | :--- | :--- |
-| **1. Hafta**<br>*(10 & 12 Kas 2026)* | **Temel Yazılım ve Algoritma I & II**<br>*(M. Burak Şentürk)* | Karmaşık iş problemlerini algoritmik bir düzleme taşıma, süreçleri mantıksal akışlarla modelleme, Google Colab ile temel Python yapıları ve Low-Code (n8n) otomasyon mantığı. | **v1.0:** Tüm `Evet/Hayır` karar dallarını içeren akış şeması, Python kural motoru (`list`, `for`, `if/else`) ve n8n tetikleyici kurgusu. |
+| **1. Hafta** <br> *(10 & 12 Kas 2026)* | **Temel Yazılım ve Algoritma I & II** <br> *(M. Burak Şentürk)* | Karmaşık iş problemlerini algoritmik bir düzleme taşıma, süreçleri mantıksal akışlarla modelleme, Google Colab ile temel Python yapıları ve Low-Code (`n8n`) otomasyon mantığı. | **v1.0:** Tüm Evet/Hayır karar dallarını içeren akış şeması, Python kural motoru (`list`, `for`, `if/else`), İz Tablosu (*Trace Table*) ve `n8n` tetikleyici kurgusu. |
+| **2. Hafta** <br> *(17 & 19 Kas 2026)* | **AI Okuryazarlığı I & II** <br> *(Hakan Giray)* | LLM çalışma mantığı, Context Engineering, yapılandırılmış Prompt Engineering (`XML Delimiters`, `Few-Shot`), halüsinasyon kontrolü (`"BELİRSİZ"` kuralı) ve `Agent = Model + Harness` mimarisi. | **v2.0:** Python/n8n *Harness* katmanından gelen doğrulanmış özet sapma verilerini okuyan, dışarıdan marka/fiyat uydurmasını yasaklayan halüsinasyon kontrollü AI karar destek modülü. |
+| **3. Hafta** <br> *(24 & 26 Kas 2026)* | **Veri Okuryazarlığı I & II** <br> *(Ömer Emirhan Temizkol)* | Ham veriden stratejik karara giden hiyerarşi (*Veri $\rightarrow$ Bilgi $\rightarrow$ Bulgu $\rightarrow$ İçgörü $\rightarrow$ Aksiyon*), ETL süreçleri, 5 temel veri kalitesi denetimi, betimsel istatistikler (*Ortalama vs. Medyan, IQR*) ve doğru grafik okuma. | **v3.0:** 5 boyutlu veri kalite denetimi (`pandas`), sağa çarpık tüketim verisinde Medyan (`Q2`) merkezli stok ömrü hesabı ve `Q3 + 1.5 × IQR` aykırı değer (*outlier*) analiz grafiği. |
 
 ---
 
@@ -30,39 +30,73 @@ Evcil hayvan bakım giderlerini, mama/kum tüketim hızını ve aylık bütçe s
 * **`if / elif / else`:** Belirli bir koşul doğruysa (`True`) veya yanlışsa (`False`) farklı karar dallarını çalıştıran mekanizma.
 
 ### ⚡ Low-Code & n8n Mantığı
+* **Workflow (İş Akışı):** Birbirine bağlı adımlardan oluşan otomatik süreç şeması.
+* **Trigger (Tetikleyici):** Akışı başlatan ilk olay (örneğin belirli bir saatte çalışan `Schedule Trigger` veya yeni veri girişi).
+* **Node (Düğüm):** Akış içindeki her bir işlem kutucuğu (veri okuma, hesaplama, e-posta/bildirim gönderme).
+* **IF Node:** Koşullu dallanma (`True / False`) ile kritik stok veya bütçe aşımı uyarılarının otomatik yönlendirilmesi.
 
-## 🔍 1. Hafta Algoritma İz Tablosu (Trace Table)
-
+### 🔍 1. Hafta Algoritma İz Tablosu (Trace Table)
 `for` döngüsünün her adımında (`i = 0, 1, 2`) değişkenlerin bellekte aldığı değerler ve `if/else` koşul kontrollerinin (`True / False`) adım adım takibi:
 
-| `i` | `urun` | `kalan_gun` | `kalan_gun <= 15` | `butce_farki` | `butce_farki > 0` | Çıktı (`print`) |
-| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| `0` | Somonlu Mama (15kg) | `52` | `False` | `+250` | `True` | Stok: Yeterli / Bütçe: Aşım |
-| `1` | Bentonit Kum (20L) | `30` | `False` | `-70` | `False` | Stok: Yeterli / Bütçe: İçi |
-| `2` | Ödül & Vitamin | `20` | `False` | `+20` | `True` | Stok: Yeterli / Bütçe: Aşım |
----
+| i | urun | kalan_gun | kalan_gun <= 15 | butce_farki | butce_farki > 0 | Çıktı (`print`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **0** | Somonlu Mama (15kg) | 52 | `False` | +250 | `True` | Stok: Yeterli / Bütçe: Aşım |
+| **1** | Bentonit Kum (20L) | 30 | `False` | -70 | `False` | Stok: Yeterli / Bütçe: İçi |
+| **2** | Ödül & Vitamin | 20 | `False` | +20 | `True` | Stok: Yeterli / Bütçe: Aşım |
 
-## ⚡ 1. Hafta Low-Code Otomasyonu (n8n)
-
+### ⚡ 1. Hafta Low-Code Otomasyonu (n8n)
 Python kural motorunun her Pazar akşamı otomatik tetiklenmesi ve bütçe aşımı/kritik stok durumunda uyarı göndermesi için kurgulanan ve çalıştırılan n8n iş akışı (`Schedule Trigger` $\rightarrow$ `Code` $\rightarrow$ `IF` $\rightarrow$ `Gmail`):
 
-![n8n Otomasyon Akışı](n8n_akis_2.png)
+![n8n Otomasyon Akışı](n8n_akis.png)
 
 * 📄 **İş Akışı Kaynak Dosyası:** `pawmetrics_v1_n8n_workflow.json`
 
 ---
 
-## 🧠 2. Hafta Geliştirmesi: PawMetrics v2.0 (AI Karar Destek & Prompt Mühendisliği)
+## 📌 Hafta 2: Teknik Kavram Çantası (`PawMetrics_v2_Hafta2.ipynb`)
 
-**17 & 19 Kasım (AI Okuryazarlığı I & II)** derslerinde işlenen üretken yapay zeka mimarisi, yapılandırılmış prompt tasarımı ve halüsinasyon kontrolü prensipleri projeye entegre edilmiştir:
+### 🧠 Üretken Yapay Zeka (GenAI) ve LLM Mimarisi Terimleri
+* **Token & Autoregressive Üretim:** Büyük Dil Modellerinin (LLM) metni kelime kelime değil, *token* adı verilen parçalara bölerek ve olasılık dağılımına göre bir sonraki token'ı tahmin ederek üretmesi.
+* **Temperature & Sampling:** Model çıktısının tutarlılık/yaratıcılık dengesini belirleyen parametre (düşük `temperature` = deterministik ve kararlı kararlar).
+* **Stateless Yapı & Knowledge Cutoff:** Modellerin doğası gereği durumsuz (*stateless*) olması, sohbet hafızasının uygulama katmanı tarafından sağlanması ve model bilgisinin eğitim kesim tarihiyle sınırlı kalması.
+* **Context Engineering & Context Rot:** Modelin dikkat bütçesini (*attention budget*) korumak ve bağlam bozulmasını (*Context Rot / Lost in the Middle*) önlemek için modele yalnızca doğrulanmış, gerekli özet verilerin verilmesi.
+* **Yapılandırılmış Prompt (`XML Delimiters` & `Few-Shot`):** Talimat ile veriyi kesin sınırlarla ayırma ve soyut kurallar yerine somut girdi-çıktı örnekleriyle modeli yönlendirme.
+* **Halüsinasyon & Sycophancy Kontrolü (`"BELİRSİZ"` Kuralı):** Modelin uydurma bilgi üretmesini veya kullanıcıyı onaylama eğilimini engellemek için veride karşılığı olmayan durumlarda doğrudan `"BELİRSİZ"` çıktısı üretmesini zorunlu kılma.
+* **`Agent = Model + Harness` Mimarisi:** Dil ve akıl yürütme motoru olan *Model* ile döngüyü, hafızayı, araçları (*tools*) ve veri akışını yöneten *Harness* (Python/n8n) katmanının iş birliği.
 
-* **Rol-Bağlam-Görev-Kısıt Mimarisi (`System Instruction`):** Modelin dışarıdan uydurma marka veya fiyat üretmesini engelleyen katı sınırlandırma kuralları tanımlandı.
-* **Bağlam Enjeksiyonu (`Context Injection`):** 1. haftadaki İz Tablosundan (`Trace Table`) gelen doğrulanmış sayısal sapma verileri doğrudan AI karar motoruna girdi olarak bağlandı.
+### 🤖 2. Hafta Halüsinasyon Kontrollü AI Karar Çıktısı
+1. haftadaki İz Tablosundan gelen doğrulanmış sayısal sapma verilerini okuyan ve dışarıdan marka/piyasa fiyatı eklemesini yasaklayan yapılandırılmış sistem talimatı (`System Instruction`) ve AI karar destek çıktısı:
 
 ![PawMetrics v2.0 AI Karar Çıktısı](pawmetrics_v2_ai_cikti.png)
 
 * 📓 **2. Hafta Notebook Dosyası:** `PawMetrics_v2_Hafta2.ipynb`
-* **Workflow (İş Akışı):** Birbirine bağlı adımlardan oluşan otomatik süreç şeması.
-* **Trigger (Tetikleyici):** Akışı başlatan ilk olay (örneğin belirli bir saatte çalışan *Schedule Trigger* veya yeni veri girişi).
-* **Node (Düğüm):** Akış içindeki her bir işlem kutucuğu (veri okuma, hesaplama, e-posta/bildirim gönderme).
-* **IF Node:** Koşullu dallanma (`True / False`) ile kritik stok veya bütçe aşımı uyarılarının otomatik yönlendirilmesi.
+
+---
+
+## 📌 Hafta 3: Teknik Kavram Çantası (`PawMetrics_v3_Hafta3.ipynb`)
+
+### 🧭 Veri Okuryazarlığı ve Analitik Düşünce Terimleri
+* **Veriden Karara Hiyerarşisi:** Ham **Veri** (*işlem/fatura kaydı*) $\rightarrow$ **Bilgi** (*yüzdelik değişim*) $\rightarrow$ **Bulgu** (*kırılım tespiti*) $\rightarrow$ **İçgörü** (*kök neden yorumu*) $\rightarrow$ **Aksiyon** (*karar ve ölçüm*) akışı.
+* **Veri Biçimleri & ETL Süreci:** Yapılandırılmış (*SQL tabloları*), yarı yapılandırılmış (*JSON uygulama kayıtları*) ve yapılandırılmamış (*serbest metin*) verilerin **Extract (Al) $\rightarrow$ Transform (Temizle/Standartlaştır) $\rightarrow$ Load (Yükle)** adımlarıyla analize hazırlanması.
+* **5 Temel Veri Kalitesi Denetimi:**
+  * *Eksik Veri (`NaN`):* Zorunlu alanlardaki boşlukların tespiti ve medyan/kaynak ile doldurulması.
+  * *Doğruluk:* Raporlanan değerin ana kaynakla (*fatura/sistem kaydı*) birebir eşleşmesi.
+  * *Tutarlılık:* Aynı bilginin her satırda standart biçimde yazılması (`"somonlu mama"` $\rightarrow$ `"Somonlu Mama"`).
+  * *Çoklama (`Duplicate`):* Aynı işlem ID'sine sahip mükerrer satırların sayımdan çıkarılması.
+  * *Geçerlilik:* Alan kurallarına aykırı değerlerin (`-50 gr` negatif tüketim gibi) filtrelenmesi.
+* **Nicel vs. Nitel Veri:** Ölçüm/sayım belirten sürekli değişkenler (`tutar_tl`, `gunluk_gr`) ile kategorik sınıflandırma değişkenlerinin (`urun`, `kanal`) ayrımı.
+
+### 📈 Betimsel İstatistik, Aykırı Değer ve Grafik Okuma
+* **Ortalama vs. Medyan (`Q2`):** Aykırı yüksek değerlerin bulunduğu sağa çarpık dağılımlarda ortalamanın yukarı çekilmesi nedeniyle, merkezi eğilim ölçüsü olarak sıralı verinin tam ortasındaki **Medyan** değerinin tercih edilmesi.
+* **Çeyrekler (`Q1`, `Q3`) ve `IQR` (Çeyrekler Açıklığı):** Verinin orta `%50`'lik yayılımını ölçen `IQR = Q3 - Q1` farkı ve uç değer tespiti için kullanılan **`Q3 + 1.5 × IQR`** üst sınır kuralı.
+* **Aykırı Değer (`Outlier`) & `P95`:** Normal tüketim düzeninden sapan tekil kayıtların (*örneğin toplu stok veya misafir kedi kaynaklı yüksek gramaj*) istatistiksel olarak ayrıştırılması.
+* **Korelasyon vs. Nedensellik & Eksen Kontrolü:** İki değişkenin birlikte hareket etmesinin doğrudan neden-sonuç ilişkisi anlamına gelmemesi ve sütun grafiklerinde görsel yanıltmayı önlemek için Y ekseninin **`0`**'dan başlatılması.
+
+### 📊 3. Hafta Veri Kalitesi ve İstatistik Çıktıları
+Ham işlem kayıtları üzerindeki ETL temizlik raporu, `IQR` aykırı değer tespiti ve ekseni `0`'dan başlatılan tüketim analiz grafiği:
+
+![PawMetrics v3.0 Veri Kalite ve İstatistik Raporu](pawmetrics_v3_rapor.png)
+
+![PawMetrics v3.0 Tüketim ve Aykırı Değer Grafiği](pawmetrics_v3_grafik.png)
+
+* 📓 **3. Hafta Notebook Dosyası:** `PawMetrics_v3_Hafta3.ipynb`
