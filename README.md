@@ -121,9 +121,9 @@ Ham işlem kayıtları üzerindeki ETL temizlik raporu, `IQR` aykırı değer te
 ### 📊 4. Hafta İlişkisel Veritabanı ve Karar Destek Çıktıları
 SQLite üzerinde çalışan ilişkisel sorgularla üretilen kritik stok sipariş uyarı tablosu ve CTE tabanlı aylık bütçe sapma analizi çıktıları:
 
-![PawMetrics v4.0 Kritik Stok Karar Tablosu](pawmetrics_v4_kritik_stok.png)
+<img src="PawMetrics v4.0 Kritik Stok Karar Tablosu.png" alt="PawMetrics v4.0 Kritik Stok Karar Tablosu">
 
-![PawMetrics v4.0 Aylık Bütçe Sapma Analizi](pawmetrics_v4_butce_sapma.png)
+<img src="PawMetrics v4.0 Aylık Bütçe Sapma Analizi.png" alt="PawMetrics v4.0 Aylık Bütçe Sapma Analizi">
 
 - 🗄️ **Veritabanı Dosyası:** `pawmetrics.db`
 - 📓 **4. Hafta Notebook Dosyası:** `PawMetrics_v4_Hafta4.ipynb`
