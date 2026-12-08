@@ -98,6 +98,7 @@ Ham işlem kayıtları üzerindeki ETL temizlik raporu, `IQR` aykırı değer te
 
 ![PawMetrics v3.0 Veri Kalite ve İstatistik Raporu](pawmetrics_v3_rapor.png)
 ---
+![PawMetrics v3.0 Tüketim ve Aykırı Değer Grafiği](pawmetrics_v3_grafik.png)
 
 ## 📌 Hafta 4: Teknik Kavram Çantası (`PawMetrics_v4_Hafta4.ipynb`)
 
@@ -124,7 +125,5 @@ SQLite üzerinde çalışan ilişkisel sorgularla üretilen kritik stok sipariş
 
 - 🗄️ **Veritabanı Dosyası:** `pawmetrics.db`
 - 📓 **4. Hafta Notebook Dosyası:** `PawMetrics_v4_Hafta4.ipynb`
-
-![PawMetrics v3.0 Tüketim ve Aykırı Değer Grafiği](pawmetrics_v3_grafik.png)
 
 * 📓 **3. Hafta Notebook Dosyası:** `PawMetrics_v3_Hafta3.ipynb`
